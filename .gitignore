@@ -1,0 +1,10 @@
+.DS_Store
+*.otf
+*.ttf
+*.woff2
+*.png
+*.jpg
+*.wav
+*.mp3
+*.mp4
+glyph-paths.json
