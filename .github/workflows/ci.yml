@@ -1,0 +1,33 @@
+name: macOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke-test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Smoke test CoreText glyph extractor on system font
+        run: |
+          FONT="/System/Library/Fonts/Supplemental/Arial.ttf"
+          if [ ! -f "$FONT" ]; then
+            FONT="/System/Library/Fonts/SFNS.ttf"
+          fi
+          swift tools/extract_sourcehan_glyphs.swift "$FONT" /tmp/glyphs.json --text "ARKNIGHTS01"
+          python3 - <<'PY'
+          import json
+          with open("/tmp/glyphs.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          expected = set("ARKNIGHTS01")
+          missing = expected - set(data.keys())
+          assert not missing, f"Missing glyphs: {missing}"
+          for ch, path in data.items():
+              assert path.startswith("M") and "Z" in path, f"Invalid SVG path for {ch}: {path[:40]}"
+          print(f"Verified {len(data)} extracted SVG glyph paths OK.")
+          PY

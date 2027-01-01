@@ -1,5 +1,8 @@
 # Arknights PV Design Guide（舟味 PV 设计参考手册）
 
+[![macOS CI](https://github.com/JokesLin/arknights-pv-design-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/JokesLin/arknights-pv-design-guide/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 面向《明日方舟》本家审美体系（2020–2026 七年全谱系）的**通用 PV / 动态平面设计参考手册**与开源辅助脚本。
 
 本仓库在制作代码渲染同人 PV《循光入林》的过程中沉淀而来，刻意拆离了具体项目素材，做成一份**对人类设计师和 AI Agent 都低束缚、可按需跳读**的通用方法论参考。
@@ -45,6 +48,15 @@ swift tools/extract_sourcehan_glyphs.swift \
   /path/to/SourceHanSansCN-Heavy.otf \
   ./glyph-paths.json \
   --file ./titles.txt
+```
+
+输出为按字符索引的归一化 `0..100` SVG `d` 路径 JSON，可直接喂给 `<svg viewBox="0 0 100 100"><path d="..." /></svg>` 做描边入场或粒子采样：
+
+```json
+{
+  "0": "M50 0C78.1 0 100 22.3 100 50C100 77.7 78.1 100 50 100...",
+  "A": "M43.2 0L56.8 0L100 100L81.4 100L71.2 74.6L28.8 74.6..."
+}
 ```
 
 ## 版权与非商业免责声明
