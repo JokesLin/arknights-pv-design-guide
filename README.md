@@ -43,11 +43,12 @@ swift tools/extract_sourcehan_glyphs.swift \
   ./glyph-paths.json \
   --text "循光入林部署就绪"
 
-# 或从文本文件批量提取去重字符
+# 或从文本文件批量提取去重字符（加 --preserve-aspect 防窄字拉伸，加 --with-metrics 附带 em-box 字宽/步进信息）
 swift tools/extract_sourcehan_glyphs.swift \
   /path/to/SourceHanSansCN-Heavy.otf \
   ./glyph-paths.json \
-  --file ./titles.txt
+  --file ./titles.txt \
+  --preserve-aspect --with-metrics
 ```
 
 输出为按字符索引的归一化 `0..100` SVG `d` 路径 JSON，可直接喂给 `<svg viewBox="0 0 100 100"><path d="..." /></svg>` 做描边入场或粒子采样：

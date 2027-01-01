@@ -13,21 +13,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Smoke test CoreText glyph extractor on system font
+      - name: Smoke test CoreText glyph extractor (default, --preserve-aspect, --with-metrics)
         run: |
           FONT="/System/Library/Fonts/Supplemental/Arial.ttf"
           if [ ! -f "$FONT" ]; then
             FONT="/System/Library/Fonts/SFNS.ttf"
           fi
-          swift tools/extract_sourcehan_glyphs.swift "$FONT" /tmp/glyphs.json --text "ARKNIGHTS01"
+          swift tools/extract_sourcehan_glyphs.swift "$FONT" /tmp/glyphs_default.json --text "ARKNIGHTS01I-"
+          swift tools/extract_sourcehan_glyphs.swift "$FONT" /tmp/glyphs_aspect.json --text "ARKNIGHTS01I-" --preserve-aspect
+          swift tools/extract_sourcehan_glyphs.swift "$FONT" /tmp/glyphs_metrics.json --text "ARKNIGHTS01I-" --with-metrics
           python3 - <<'PY'
           import json
-          with open("/tmp/glyphs.json", "r", encoding="utf-8") as f:
-              data = json.load(f)
-          expected = set("ARKNIGHTS01")
-          missing = expected - set(data.keys())
-          assert not missing, f"Missing glyphs: {missing}"
-          for ch, path in data.items():
-              assert path.startswith("M") and "Z" in path, f"Invalid SVG path for {ch}: {path[:40]}"
-          print(f"Verified {len(data)} extracted SVG glyph paths OK.")
+          expected = set("ARKNIGHTS01I-")
+          for p in ("/tmp/glyphs_default.json", "/tmp/glyphs_aspect.json"):
+              data = json.load(open(p, encoding="utf-8"))
+              assert not (expected - set(data.keys())), f"Missing glyphs in {p}"
+              for ch, path in data.items():
+                  assert path.startswith("M") and "Z" in path, f"Invalid SVG path for {ch}"
+          # Verify narrow glyph 'I' is NOT stretched identically to default mode under --preserve-aspect
+          d_def = json.load(open("/tmp/glyphs_default.json", encoding="utf-8"))
+          d_asp = json.load(open("/tmp/glyphs_aspect.json", encoding="utf-8"))
+          assert d_def["I"] != d_asp["I"], "Expected --preserve-aspect to preserve narrow glyph aspect ratio"
+          # Verify metrics output structure
+          m = json.load(open("/tmp/glyphs_metrics.json", encoding="utf-8"))
+          assert m["I"]["width"] < m["A"]["width"], "Expected 'I' narrower than 'A' in metrics"
+          assert m["A"]["advance"] > 0 and m["A"]["d"].startswith("M")
+          print(f"Verified default, --preserve-aspect, and --with-metrics on {len(expected)} glyphs OK.")
           PY
